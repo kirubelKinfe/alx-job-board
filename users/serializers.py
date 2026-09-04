@@ -17,7 +17,7 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'username', 'email', 'first_name', 'last_name',
             'password', 'password_confirm', 'phone_number', 'address',
-            'profile_picture', 'bio', 'date_of_birth', 'role'
+            'profile_picture', 'bio', 'date_of_birth'
         ]
         extra_kwargs = {
             'password': {'write_only': True},
@@ -31,6 +31,7 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
     
     def create(self, validated_data):
         validated_data.pop('password_confirm')
+        validated_data['role'] = 'user'
         user = User.objects.create_user(**validated_data)
         return user
 
@@ -70,6 +71,13 @@ class UserProfileSerializer(serializers.ModelSerializer):
             'phone_number', 'address', 'profile_picture', 'bio',
             'date_of_birth', 'role', 'created_at', 'updated_at'
         ]
+        read_only_fields = ['id', 'role', 'created_at', 'updated_at']
+
+
+class AdminUserSerializer(UserProfileSerializer):
+    """Serializer for trusted administrators managing user accounts."""
+
+    class Meta(UserProfileSerializer.Meta):
         read_only_fields = ['id', 'created_at', 'updated_at']
 
 
@@ -108,4 +116,4 @@ class ChangePasswordSerializer(serializers.Serializer):
         user = self.context['request'].user
         if not user.check_password(value):
             raise serializers.ValidationError('Old password is incorrect')
-        return value 
+        return value

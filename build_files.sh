@@ -33,8 +33,4 @@ python manage.py migrate
 echo "📊 Creating sample data..."
 python manage.py create_sample_data
 
-# Fix admin user role
-echo "👑 Fixing admin user role..."
-python manage.py fix_admin
-
-echo "✅ Build process completed!" 
+echo "✅ Build process completed!"

@@ -67,6 +67,22 @@ class UserAuthenticationTest(APITestCase):
         self.assertIn('tokens', response.data)
         self.assertIn('user', response.data)
         self.assertEqual(response.data['user']['username'], 'testuser')
+
+    def test_user_registration_cannot_assign_admin_role(self):
+        """Public registration always creates a regular user."""
+        user_data = self.user_data.copy()
+        user_data.update({
+            'password_confirm': 'testpass123',
+            'role': 'admin',
+        })
+
+        response = self.client.post(self.register_url, user_data)
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        user = User.objects.get(username='testuser')
+        self.assertEqual(user.role, 'user')
+        self.assertFalse(user.is_admin)
+        self.assertEqual(response.data['user']['role'], 'user')
     
     def test_user_registration_invalid_data(self):
         """Test user registration with invalid data"""
@@ -132,6 +148,16 @@ class UserProfileTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['first_name'], 'Updated')
         self.assertEqual(response.data['bio'], 'Updated bio')
+
+    def test_user_cannot_update_own_role(self):
+        """Self-service profile updates cannot grant administrative access."""
+        response = self.client.patch(self.profile_url, {'role': 'admin'})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.role, 'user')
+        self.assertFalse(self.user.is_admin)
+        self.assertEqual(response.data['role'], 'user')
     
     def test_profile_requires_authentication(self):
         """Test that profile endpoint requires authentication"""
@@ -166,6 +192,18 @@ class AdminUserTest(APITestCase):
         response = self.client.get(self.admin_users_url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data['results']), 2)
+
+    def test_admin_can_update_user_role(self):
+        """Trusted administrators retain the role-management workflow."""
+        detail_url = reverse(
+            'users:admin-user-detail', kwargs={'pk': self.regular_user.pk}
+        )
+
+        response = self.client.patch(detail_url, {'role': 'admin'})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.regular_user.refresh_from_db()
+        self.assertEqual(self.regular_user.role, 'admin')
     
     def test_regular_user_cannot_list_users(self):
         """Test that regular user cannot access admin endpoints"""

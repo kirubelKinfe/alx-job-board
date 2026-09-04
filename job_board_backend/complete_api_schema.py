@@ -37,8 +37,7 @@ def complete_api_schema_view(request):
                                         "phone_number": {"type": "string", "maxLength": 15, "example": "+1234567890"},
                                         "address": {"type": "string", "example": "123 Main St, City, State"},
                                         "bio": {"type": "string", "example": "Software developer with 5 years experience"},
-                                        "date_of_birth": {"type": "string", "format": "date", "example": "1990-01-01"},
-                                        "role": {"type": "string", "enum": ["user", "admin"], "default": "user"}
+                                        "date_of_birth": {"type": "string", "format": "date", "example": "1990-01-01"}
                                     }
                                 }
                             }

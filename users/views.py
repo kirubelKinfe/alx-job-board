@@ -6,7 +6,7 @@ from django.contrib.auth import authenticate
 from .models import User
 from .serializers import (
     UserRegistrationSerializer, UserLoginSerializer, UserProfileSerializer,
-    UserUpdateSerializer, ChangePasswordSerializer
+    UserUpdateSerializer, ChangePasswordSerializer, AdminUserSerializer
 )
 
 
@@ -144,7 +144,7 @@ class AdminUserDetailView(generics.RetrieveUpdateDestroyAPIView):
     Admin user management (admin only)
     """
     queryset = User.objects.all()
-    serializer_class = UserProfileSerializer
+    serializer_class = AdminUserSerializer
     permission_classes = [permissions.IsAuthenticated]
     
     def get_queryset(self):

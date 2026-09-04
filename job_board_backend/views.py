@@ -125,8 +125,7 @@ def manual_schema_view(request):
                                         "phone_number": {"type": "string", "maxLength": 15},
                                         "address": {"type": "string"},
                                         "bio": {"type": "string"},
-                                        "date_of_birth": {"type": "string", "format": "date"},
-                                        "role": {"type": "string", "enum": ["user", "admin"], "default": "user"}
+                                        "date_of_birth": {"type": "string", "format": "date"}
                                     }
                                 }
                             }
@@ -613,4 +612,4 @@ def manual_schema_view(request):
         }
     }
     
-    return JsonResponse(schema, content_type='application/openapi+json') 
+    return JsonResponse(schema, content_type='application/openapi+json')
